@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ajustes de la Agenda"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="24dp"/>
+
+    <Switch
+        android:id="@+id/switchOrdenDefecto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ordenar alfabéticamente por defecto"
+        android:textSize="16sp"
+        android:layout_marginBottom="24dp"/>
+
+    <Switch
+        android:id="@+id/switchConfirmarEliminar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Pedir confirmación antes de eliminar"
+        android:textSize="16sp"
+        android:layout_marginBottom="24dp"/>
+
+    <Switch
+        android:id="@+id/switchUsarNube"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Usar servidor en la nube (AWS)"
+        android:padding="16dp"/>
+
+</LinearLayout>

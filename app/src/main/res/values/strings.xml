@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">MiAgenda</string>
+    <string name="titulo_app">Mi Agenda de Contactos</string>
+    <string name="contador_contactos">Total contactos: 0</string>
+    <string name="contactos_mostrados">Mostrados: 0</string>
+    <string name="ultimo_contacto">Último añadido: Ninguno</string>
+    <string name="solo_favoritos">Solo favoritos</string>
+    <string name="btn_anadir">Añadir Contacto</string>
+    <string name="placeholder_email">Sin email</string>
+    <string name="hint_buscar">Buscar contacto...</string>
+    <string name="btn_ordenar">Ordenar A-Z</string>
+</resources>
