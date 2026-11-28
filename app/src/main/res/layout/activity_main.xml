@@ -118,6 +118,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnOrdenar" />
 
+    <!-- AQUÍ ESTÁ EL NUEVO COMPOSEVIEW -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/composeHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/etBuscar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="0dp"
@@ -127,7 +136,7 @@
         app:layout_constraintBottom_toTopOf="@id/btnAnadir"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/etBuscar"
+        app:layout_constraintTop_toBottomOf="@id/composeHeader"
         tools:listitem="@layout/item_contacto" />
 
     <Button
