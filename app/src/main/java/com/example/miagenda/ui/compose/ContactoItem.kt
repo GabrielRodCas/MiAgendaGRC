@@ -11,6 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,17 +30,23 @@ fun ContactoItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp) // Mínimo para accesibilidad
+            .heightIn(min = 48.dp)
+            // TODO 7.1: Agrupamos la semántica
+            .semantics(mergeDescendants = true) {
+                contentDescription = "${contacto.nombre}, ${contacto.telefono}"
+            }
             .clickable { onClick(contacto) }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Avatar circular con la inicial
+        // Avatar circular
         Box(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                // TODO 7.2: El avatar es decorativo, lo quitamos del árbol
+                .clearAndSetSemantics { },
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -49,7 +58,6 @@ fun ContactoItem(
 
         Spacer(modifier = Modifier.width(16.dp))
 
-        // Nombre y teléfono
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = contacto.nombre,
@@ -74,7 +82,6 @@ fun ContactoItem(
             }
         }
 
-        // Estrella de favorito (opcional)
         if (contacto.favorito) {
             Text(
                 text = "★",
@@ -90,30 +97,7 @@ fun ContactoItem(
 private fun ContactoItemPreview() {
     MiAgendaTheme {
         ContactoItem(
-            contacto = Contacto(
-                id = "1",
-                nombre = "Ana Pérez",
-                telefono = "600 111 222",
-                email = "ana@email.com",
-                favorito = true
-            ),
-            onClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun ContactoItemNombreLargoPreview() {
-    MiAgendaTheme {
-        ContactoItem(
-            contacto = Contacto(
-                id = "2",
-                nombre = "Alejandro Maximiliano de la Concha y Fernández",
-                telefono = "600 333 444",
-                email = "alejandro.maximiliano@email.com",
-                favorito = false
-            ),
+            contacto = Contacto(id = "1", nombre = "Ana Pérez", telefono = "600 111 222", email = "ana@email.com", favorito = true),
             onClick = {}
         )
     }
