@@ -2,7 +2,6 @@ package com.example.miagenda
 
 import android.app.Activity
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
@@ -11,8 +10,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.EditText
@@ -24,12 +21,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.example.miagenda.ui.compose.CabeceraAgenda
+import com.example.miagenda.ui.compose.ContactosScreen
 import com.example.miagenda.ui.theme.MiAgendaTheme
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var adapter: ContactoAdapter
     private lateinit var tvContador: TextView
     private lateinit var tvUltimoContacto: TextView
     private lateinit var switchFavoritos: Switch
@@ -42,8 +38,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var apiRepo: ApiAgendaRepository
     private var filtroOrigenActual = "todos"
 
-    // Variable de estado para Compose
+    // Estados para Compose
     private var totalContactosState by mutableStateOf(0)
+    private var contactosState by mutableStateOf<List<Contacto>>(emptyList())
 
     private val formLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -68,51 +65,29 @@ class MainActivity : AppCompatActivity() {
                     repoAnterior.eliminar(contactoEnEdicion!!.id, onOk = {}, onError = {})
 
                     val nuevoContactoCambio = Contacto(
-                        id = "",
-                        nombre = nombre,
-                        telefono = telefono,
-                        email = email,
-                        favorito = favorito,
-                        categoria = categoria,
-                        notas = notas,
-                        cumpleanos = cumpleanos
+                        id = "", nombre = nombre, telefono = telefono, email = email,
+                        favorito = favorito, categoria = categoria, notas = notas, cumpleanos = cumpleanos
                     )
                     val repoNuevo: AgendaRepository = if (destinoNuevo == "Nube") apiRepo else sqliteRepo
                     repoNuevo.guardar(nuevoContactoCambio, onOk = {
                         contactoEnEdicion = null
                         actualizarUI()
-                    }, onError = { error ->
-                        Toast.makeText(this, error, Toast.LENGTH_LONG).show()
-                    })
+                    }, onError = { error -> Toast.makeText(this, error, Toast.LENGTH_LONG).show() })
                 } else {
                     val contactoModificado = Contacto(
-                        id = contactoEnEdicion!!.id,
-                        nombre = nombre,
-                        telefono = telefono,
-                        email = email,
-                        favorito = favorito,
-                        categoria = categoria,
-                        notas = notas,
-                        cumpleanos = cumpleanos
+                        id = contactoEnEdicion!!.id, nombre = nombre, telefono = telefono, email = email,
+                        favorito = favorito, categoria = categoria, notas = notas, cumpleanos = cumpleanos
                     )
                     val repoMismo: AgendaRepository = if (destinoNuevo == "Nube") apiRepo else sqliteRepo
                     repoMismo.guardar(contactoModificado, onOk = {
                         contactoEnEdicion = null
                         actualizarUI()
-                    }, onError = { error ->
-                        Toast.makeText(this, error, Toast.LENGTH_LONG).show()
-                    })
+                    }, onError = { error -> Toast.makeText(this, error, Toast.LENGTH_LONG).show() })
                 }
             } else {
                 val nuevoContacto = Contacto(
-                    id = "",
-                    nombre = nombre,
-                    telefono = telefono,
-                    email = email,
-                    favorito = favorito,
-                    categoria = categoria,
-                    notas = notas,
-                    cumpleanos = cumpleanos
+                    id = "", nombre = nombre, telefono = telefono, email = email,
+                    favorito = favorito, categoria = categoria, notas = notas, cumpleanos = cumpleanos
                 )
                 val repoDestino: AgendaRepository = if (destinoNuevo == "Nube") apiRepo else sqliteRepo
                 repoDestino.guardar(nuevoContacto, onOk = {
@@ -120,9 +95,7 @@ class MainActivity : AppCompatActivity() {
                     cargarUltimoContactoDePreferencias()
                     contactoEnEdicion = null
                     actualizarUI()
-                }, onError = { error ->
-                    Toast.makeText(this, error, Toast.LENGTH_LONG).show()
-                })
+                }, onError = { error -> Toast.makeText(this, error, Toast.LENGTH_LONG).show() })
             }
         }
     }
@@ -137,7 +110,6 @@ class MainActivity : AppCompatActivity() {
         tvContador = findViewById(R.id.tvContador)
         tvUltimoContacto = findViewById(R.id.tvUltimoContacto)
         switchFavoritos = findViewById(R.id.switchFavoritos)
-        recyclerView = findViewById(R.id.recyclerView)
         etBuscar = findViewById(R.id.etBuscar)
         tvContactosMostrados = findViewById(R.id.tvContactosMostrados)
         tvContadorCategorias = findViewById(R.id.tvContadorCategorias)
@@ -145,17 +117,40 @@ class MainActivity : AppCompatActivity() {
         val btnOrdenar = findViewById<Button>(R.id.btnOrdenar)
         val btnAjustes = findViewById<Button>(R.id.btnAjustes)
 
-        // --- CONFIGURACIÓN DEL COMPOSE HEADER ---
+        // --- CONFIGURACIÓN DE LA CABECERA COMPOSE (Paso 3) ---
         val composeHeader = findViewById<ComposeView>(R.id.composeHeader)
-        composeHeader.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
-        )
+        composeHeader.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeHeader.setContent {
             MiAgendaTheme {
                 CabeceraAgenda(total = totalContactosState)
             }
         }
-        // ---------------------------------------
+
+        // --- CONFIGURACIÓN DE LA LISTA COMPOSE (Paso 5) ---
+        val composeList = findViewById<ComposeView>(R.id.composeList)
+        composeList.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        composeList.setContent {
+            MiAgendaTheme {
+                ContactosScreen(
+                    contactos = contactosState,
+                    onContactoClick = { contacto ->
+                        val intent = Intent(this@MainActivity, ContactoDetalleActivity::class.java).apply {
+                            putExtra("id", contacto.id)
+                            putExtra("nombre", contacto.nombre)
+                            putExtra("telefono", contacto.telefono)
+                            putExtra("email", contacto.email)
+                            putExtra("categoria", contacto.categoria)
+                            putExtra("notas", contacto.notas)
+                            putExtra("favorito", contacto.favorito)
+                            putExtra("origen", contacto.origen)
+                            contacto.cumpleanos?.let { putExtra("cumpleanos", it.time) }
+                        }
+                        startActivity(intent)
+                    }
+                )
+            }
+        }
+        // ----------------------------------------------------
 
         btnAjustes.setOnClickListener {
             val intent = Intent(this, AjustesActivity::class.java)
@@ -168,93 +163,24 @@ class MainActivity : AppCompatActivity() {
         val btnFiltrarOrigen = findViewById<Button>(R.id.btnFiltrarOrigen)
         btnFiltrarOrigen.setOnClickListener {
             when (filtroOrigenActual) {
-                "todos" -> {
-                    filtroOrigenActual = "local"
-                    btnFiltrarOrigen.text = "Filtro: Local"
-                }
-                "local" -> {
-                    filtroOrigenActual = "nube"
-                    btnFiltrarOrigen.text = "Filtro: Nube"
-                }
-                else -> {
-                    filtroOrigenActual = "todos"
-                    btnFiltrarOrigen.text = "Filtro: Todos"
-                }
+                "todos" -> { filtroOrigenActual = "local"; btnFiltrarOrigen.text = "Filtro: Local" }
+                "local" -> { filtroOrigenActual = "nube"; btnFiltrarOrigen.text = "Filtro: Nube" }
+                else -> { filtroOrigenActual = "todos"; btnFiltrarOrigen.text = "Filtro: Todos" }
             }
             actualizarUI()
         }
 
         etBuscar.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                actualizarUI()
-            }
-
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { actualizarUI() }
             override fun afterTextChanged(s: Editable?) {}
         })
 
         btnOrdenar.setOnClickListener {
             estaOrdenado = !estaOrdenado
-            if (estaOrdenado) {
-                btnOrdenar.text = "Ordenar por DB"
-            } else {
-                btnOrdenar.text = "Ordenar A-Z"
-            }
+            btnOrdenar.text = if (estaOrdenado) "Ordenar por DB" else "Ordenar A-Z"
             actualizarUI()
         }
-
-        recyclerView.layoutManager = LinearLayoutManager(this)
-        adapter = ContactoAdapter(
-            listaContactos = emptyList(),
-            onContactoClick = { contacto ->
-                val intent = Intent(this, ContactoDetalleActivity::class.java).apply {
-                    putExtra("id", contacto.id)
-                    putExtra("nombre", contacto.nombre)
-                    putExtra("telefono", contacto.telefono)
-                    putExtra("email", contacto.email)
-                    putExtra("categoria", contacto.categoria)
-                    putExtra("notas", contacto.notas)
-                    putExtra("favorito", contacto.favorito)
-                    putExtra("origen", contacto.origen)
-                    contacto.cumpleanos?.let { putExtra("cumpleanos", it.time) }
-                }
-                startActivity(intent)
-            },
-            onEditarClick = { contacto ->
-                contactoEnEdicion = contacto
-                val intent = Intent(this, ContactoFormActivity::class.java).apply {
-                    putExtra("nombre", contacto.nombre)
-                    putExtra("telefono", contacto.telefono)
-                    putExtra("email", contacto.email)
-                    putExtra("favorito", contacto.favorito)
-                    putExtra("categoria", contacto.categoria)
-                    putExtra("notas", contacto.notas)
-                    putExtra("origen", contacto.origen)
-                    contacto.cumpleanos?.let { putExtra("cumpleanos", it.time) }
-                }
-                formLauncher.launch(intent)
-            },
-            onContactoLongClick = { contacto ->
-                androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("Eliminar contacto")
-                    .setMessage("¿Estás seguro de que deseas eliminar a ${contacto.nombre}?")
-                    .setPositiveButton("Eliminar") { _, _ ->
-                        val repoEliminar: AgendaRepository = if (contacto.origen == "Nube") apiRepo else sqliteRepo
-                        repoEliminar.eliminar(
-                            contacto.id,
-                            onOk = { actualizarUI() },
-                            onError = { error ->
-                                Log.e("DB_Error", error)
-                                Toast.makeText(this, error, Toast.LENGTH_LONG).show()
-                            }
-                        )
-                    }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
-            }
-        )
-        recyclerView.adapter = adapter
 
         btnAnadir.setOnClickListener {
             contactoEnEdicion = null
@@ -262,9 +188,7 @@ class MainActivity : AppCompatActivity() {
             formLauncher.launch(intent)
         }
 
-        switchFavoritos.setOnCheckedChangeListener { _, _ ->
-            actualizarUI()
-        }
+        switchFavoritos.setOnCheckedChangeListener { _, _ -> actualizarUI() }
 
         if (savedInstanceState != null) {
             switchFavoritos.isChecked = savedInstanceState.getBoolean("ESTADO_SWITCH", false)
@@ -284,7 +208,7 @@ class MainActivity : AppCompatActivity() {
 
         obtenerListaPorFiltro { listaTotalBd ->
             tvContador.text = "Total contactos: ${listaTotalBd.size}"
-            totalContactosState = listaTotalBd.size // <-- ACTUALIZAMOS EL ESTADO DE COMPOSE AQUÍ
+            totalContactosState = listaTotalBd.size // Actualiza la cabecera Compose
 
             val conteoPorCategoria = listaTotalBd.groupingBy { it.categoria }.eachCount()
             val textoCategorias = if (conteoPorCategoria.isNotEmpty()) {
@@ -312,7 +236,8 @@ class MainActivity : AppCompatActivity() {
                 listaBase
             }
 
-            adapter.actualizarLista(listaFinal)
+            // Actualiza la lista de Compose
+            contactosState = listaFinal
             tvContactosMostrados.text = "Contactos mostrados: ${listaFinal.size}"
         }
     }
@@ -334,8 +259,7 @@ class MainActivity : AppCompatActivity() {
                 sqliteRepo.obtenerTodos(
                     onok = { lista ->
                         lista.forEach { it.origen = "Local" }
-                        val listaOrdenada = lista.sortedBy { it.creadoEn }
-                        onResultado(listaOrdenada)
+                        onResultado(lista.sortedBy { it.creadoEn })
                     },
                     onError = { onResultado(emptyList()) }
                 )
@@ -344,8 +268,7 @@ class MainActivity : AppCompatActivity() {
                 apiRepo.obtenerTodos(
                     onok = { lista ->
                         lista.forEach { it.origen = "Nube" }
-                        val listaOrdenada = lista.sortedBy { it.creadoEn }
-                        onResultado(listaOrdenada)
+                        onResultado(lista.sortedBy { it.creadoEn })
                     },
                     onError = { onResultado(emptyList()) }
                 )
@@ -357,8 +280,7 @@ class MainActivity : AppCompatActivity() {
                         apiRepo.obtenerTodos(
                             onok = { listaNube ->
                                 listaNube.forEach { it.origen = "Nube" }
-                                val listaUnificada = (listaLocal + listaNube).sortedBy { it.creadoEn }
-                                onResultado(listaUnificada)
+                                onResultado((listaLocal + listaNube).sortedBy { it.creadoEn })
                             },
                             onError = { onResultado(listaLocal) }
                         )
@@ -369,30 +291,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        Log.d("CicloDeVida", "MainActivity - onStart")
-    }
-
+    override fun onStart() { super.onStart(); Log.d("CicloDeVida", "MainActivity - onStart") }
     override fun onResume() {
         super.onResume()
         Log.d("CicloDeVida", "MainActivity - onResume")
         cargarUltimoContactoDePreferencias()
         actualizarUI()
     }
-
-    override fun onPause() {
-        super.onPause()
-        Log.d("CicloDeVida", "MainActivity - onPause")
-    }
-
-    override fun onStop() {
-        super.onStop()
-        Log.d("CicloDeVida", "MainActivity - onStop")
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.d("CicloDeVida", "MainActivity - onDestroy")
-    }
+    override fun onPause() { super.onPause(); Log.d("CicloDeVida", "MainActivity - onPause") }
+    override fun onStop() { super.onStop(); Log.d("CicloDeVida", "MainActivity - onStop") }
+    override fun onDestroy() { super.onDestroy(); Log.d("CicloDeVida", "MainActivity - onDestroy") }
 }
