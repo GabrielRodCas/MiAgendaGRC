@@ -1,7 +1,9 @@
 package com.example.miagenda.ui.compose
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -21,31 +23,35 @@ import androidx.compose.ui.unit.dp
 import com.example.miagenda.Contacto
 import com.example.miagenda.ui.theme.MiAgendaTheme
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ContactoItem(
     contacto: Contacto,
     onClick: (Contacto) -> Unit,
+    onEditarClick: (Contacto) -> Unit,
+    onLongClick: (Contacto) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            // TODO 7.1: Agrupamos la semántica
             .semantics(mergeDescendants = true) {
                 contentDescription = "${contacto.nombre}, ${contacto.telefono}"
             }
-            .clickable { onClick(contacto) }
+            // combinedClickable permite clic normal y pulsación larga
+            .combinedClickable(
+                onClick = { onClick(contacto) },
+                onLongClick = { onLongClick(contacto) }
+            )
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Avatar circular
         Box(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                // TODO 7.2: El avatar es decorativo, lo quitamos del árbol
                 .clearAndSetSemantics { },
             contentAlignment = Alignment.Center
         ) {
@@ -89,16 +95,14 @@ fun ContactoItem(
                 style = MaterialTheme.typography.titleLarge
             )
         }
-    }
-}
 
-@Preview(showBackground = true)
-@Composable
-private fun ContactoItemPreview() {
-    MiAgendaTheme {
-        ContactoItem(
-            contacto = Contacto(id = "1", nombre = "Ana Pérez", telefono = "600 111 222", email = "ana@email.com", favorito = true),
-            onClick = {}
+        // El botón de los tres puntos para editar
+        Text(
+            text = "⋮",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier
+                .clickable { onEditarClick(contacto) }
+                .padding(8.dp)
         )
     }
 }
