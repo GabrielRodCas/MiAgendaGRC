@@ -30,7 +30,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvUltimoContacto: TextView
     private lateinit var switchFavoritos: Switch
     private lateinit var etBuscar: EditText
-    private lateinit var tvContactosMostrados: TextView
     private var contactoEnEdicion: Contacto? = null
     private lateinit var tvContadorCategorias: TextView
     private var estaOrdenado = false
@@ -109,15 +108,14 @@ class MainActivity : AppCompatActivity() {
 
         tvContador = findViewById(R.id.tvContador)
         tvUltimoContacto = findViewById(R.id.tvUltimoContacto)
+        tvContadorCategorias = findViewById(R.id.tvContadorCategorias)
         switchFavoritos = findViewById(R.id.switchFavoritos)
         etBuscar = findViewById(R.id.etBuscar)
-        tvContactosMostrados = findViewById(R.id.tvContactosMostrados)
-        tvContadorCategorias = findViewById(R.id.tvContadorCategorias)
         val btnAnadir = findViewById<Button>(R.id.btnAnadir)
         val btnOrdenar = findViewById<Button>(R.id.btnOrdenar)
         val btnAjustes = findViewById<Button>(R.id.btnAjustes)
 
-        // --- CONFIGURACIÓN DE LA CABECERA COMPOSE (Paso 3) ---
+        // --- CONFIGURACIÓN DE LA CABECERA COMPOSE ---
         val composeHeader = findViewById<ComposeView>(R.id.composeHeader)
         composeHeader.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeHeader.setContent {
@@ -126,7 +124,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // --- CONFIGURACIÓN DE LA LISTA COMPOSE (Paso 5) ---
+        // --- CONFIGURACIÓN DE LA LISTA COMPOSE ---
         val composeList = findViewById<ComposeView>(R.id.composeList)
         composeList.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeList.setContent {
@@ -134,7 +132,6 @@ class MainActivity : AppCompatActivity() {
                 ContactosScreen(
                     contactos = contactosState,
                     onContactoClick = { contacto ->
-                        // AQUÍ ESTÁ EL ARREGLO: Todos los putExtra
                         val intent = Intent(this@MainActivity, ContactoDetalleActivity::class.java).apply {
                             putExtra("id", contacto.id)
                             putExtra("nombre", contacto.nombre)
@@ -149,7 +146,6 @@ class MainActivity : AppCompatActivity() {
                         startActivity(intent)
                     },
                     onEditarClick = { contacto ->
-                        // Abrir el formulario en modo edición
                         contactoEnEdicion = contacto
                         val intent = Intent(this@MainActivity, ContactoFormActivity::class.java).apply {
                             putExtra("nombre", contacto.nombre)
@@ -164,7 +160,6 @@ class MainActivity : AppCompatActivity() {
                         formLauncher.launch(intent)
                     },
                     onLongClick = { contacto ->
-                        // Mostrar el diálogo para borrar
                         androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
                             .setTitle("Eliminar contacto")
                             .setMessage("¿Estás seguro de que deseas eliminar a ${contacto.nombre}?")
@@ -241,8 +236,8 @@ class MainActivity : AppCompatActivity() {
         val textoBusqueda = etBuscar.text.toString().trim()
 
         obtenerListaPorFiltro { listaTotalBd ->
+            // Esto actualiza el "Total contactos" y "Categorías" de tu XML
             tvContador.text = "Total contactos: ${listaTotalBd.size}"
-            totalContactosState = listaTotalBd.size // Actualiza la cabecera Compose
 
             val conteoPorCategoria = listaTotalBd.groupingBy { it.categoria }.eachCount()
             val textoCategorias = if (conteoPorCategoria.isNotEmpty()) {
@@ -270,9 +265,9 @@ class MainActivity : AppCompatActivity() {
                 listaBase
             }
 
-            // Actualiza la lista de Compose
+            // Actualiza la lista y el contador "Tienes X contactos" de Compose (con los filtrados)
             contactosState = listaFinal
-            tvContactosMostrados.text = "Contactos mostrados: ${listaFinal.size}"
+            totalContactosState = listaFinal.size
         }
     }
 
