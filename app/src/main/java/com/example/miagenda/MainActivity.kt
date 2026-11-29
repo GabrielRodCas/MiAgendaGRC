@@ -134,6 +134,7 @@ class MainActivity : AppCompatActivity() {
                 ContactosScreen(
                     contactos = contactosState,
                     onContactoClick = { contacto ->
+                        // AQUÍ ESTÁ EL ARREGLO: Todos los putExtra
                         val intent = Intent(this@MainActivity, ContactoDetalleActivity::class.java).apply {
                             putExtra("id", contacto.id)
                             putExtra("nombre", contacto.nombre)
@@ -146,11 +147,44 @@ class MainActivity : AppCompatActivity() {
                             contacto.cumpleanos?.let { putExtra("cumpleanos", it.time) }
                         }
                         startActivity(intent)
+                    },
+                    onEditarClick = { contacto ->
+                        // Abrir el formulario en modo edición
+                        contactoEnEdicion = contacto
+                        val intent = Intent(this@MainActivity, ContactoFormActivity::class.java).apply {
+                            putExtra("nombre", contacto.nombre)
+                            putExtra("telefono", contacto.telefono)
+                            putExtra("email", contacto.email)
+                            putExtra("favorito", contacto.favorito)
+                            putExtra("categoria", contacto.categoria)
+                            putExtra("notas", contacto.notas)
+                            putExtra("origen", contacto.origen)
+                            contacto.cumpleanos?.let { putExtra("cumpleanos", it.time) }
+                        }
+                        formLauncher.launch(intent)
+                    },
+                    onLongClick = { contacto ->
+                        // Mostrar el diálogo para borrar
+                        androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Eliminar contacto")
+                            .setMessage("¿Estás seguro de que deseas eliminar a ${contacto.nombre}?")
+                            .setPositiveButton("Eliminar") { _, _ ->
+                                val repoEliminar: AgendaRepository = if (contacto.origen == "Nube") apiRepo else sqliteRepo
+                                repoEliminar.eliminar(
+                                    contacto.id,
+                                    onOk = { actualizarUI() },
+                                    onError = { error ->
+                                        Log.e("DB_Error", error)
+                                        Toast.makeText(this@MainActivity, error, Toast.LENGTH_LONG).show()
+                                    }
+                                )
+                            }
+                            .setNegativeButton("Cancelar", null)
+                            .show()
                     }
                 )
             }
         }
-        // ----------------------------------------------------
 
         btnAjustes.setOnClickListener {
             val intent = Intent(this, AjustesActivity::class.java)

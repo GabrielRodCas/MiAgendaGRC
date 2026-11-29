@@ -1,88 +1,121 @@
 package com.example.miagenda.ui.compose
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.miagenda.Contacto
 import com.example.miagenda.ui.theme.MiAgendaTheme
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 @Composable
 fun DetalleContactoScreen(
     contacto: Contacto,
-    onGuardar: (Contacto) -> Unit,
+    onEditar: (Contacto) -> Unit,
     onBorrar: (Contacto) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // rememberSaveable guarda el estado al girar la pantalla
-    var nombre by rememberSaveable(contacto.id) { mutableStateOf(contacto.nombre) }
-    var telefono by rememberSaveable(contacto.id) { mutableStateOf(contacto.telefono) }
-    var email by rememberSaveable(contacto.id) { mutableStateOf(contacto.email ?: "") }
+    val context = LocalContext.current
+    val formatoFecha = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+    val emailValido = if (contacto.email.isNullOrEmpty() || contacto.email == "Sin email") null else contacto.email
 
     Column(
         modifier = modifier
-            .padding(16.dp)
-            .fillMaxSize(),
+            .padding(24.dp)
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedTextField(
-            value = nombre,
-            onValueChange = { nombre = it },
-            label = { Text("Nombre") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+        // Nombre (Grande y en negrita)
+        Text(
+            text = contacto.nombre,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 8.dp)
         )
 
-        OutlinedTextField(
-            value = telefono,
-            onValueChange = { telefono = it },
-            label = { Text("Teléfono") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+        // Teléfono
+        Text(text = "Teléfono: ${contacto.telefono}", style = MaterialTheme.typography.bodyLarge)
+
+        // Email
+        Text(
+            text = if (emailValido != null) "Email: $emailValido" else "Sin email",
+            style = MaterialTheme.typography.bodyLarge
         )
 
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+        // Categoría
+        Text(text = "Categoría: ${contacto.categoria}", style = MaterialTheme.typography.bodyLarge)
+
+        // Notas
+        Text(
+            text = if (!contacto.notas.isNullOrEmpty()) "Notas: ${contacto.notas}" else "Sin notas",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray
         )
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // Cumpleaños (si tiene)
+        if (contacto.cumpleanos != null) {
+            Text(
+                text = "🎂 Cumpleaños: ${formatoFecha.format(contacto.cumpleanos)}",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Botón Llamar
+        Button(
+            onClick = {
+                val intentLlamar = Intent(Intent.ACTION_DIAL).apply {
+                    data = Uri.parse("tel:${contacto.telefono}")
+                }
+                context.startActivity(intentLlamar)
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Button(
-                onClick = {
-                    onGuardar(
-                        contacto.copy(
-                            nombre = nombre,
-                            telefono = telefono,
-                            email = if (email.isBlank()) null else email
-                        )
-                    )
-                },
-                enabled = nombre.isNotBlank(),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Guardar")
-            }
+            Text("Llamar")
+        }
 
-            OutlinedButton(
-                onClick = { onBorrar(contacto) },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) {
-                Text("Borrar")
-            }
+        // Botón Correo
+        Button(
+            onClick = {
+                val intentCorreo = Intent(Intent.ACTION_SENDTO).apply {
+                    data = Uri.parse("mailto:$emailValido")
+                }
+                context.startActivity(intentCorreo)
+            },
+            enabled = emailValido != null,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Enviar Correo")
+        }
+
+        // Botón Editar
+        Button(
+            onClick = { onEditar(contacto) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Editar Contacto")
+        }
+
+        // Botón Eliminar (Rojo)
+        Button(
+            onClick = { onBorrar(contacto) },
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)), // Rojo oscuro
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Eliminar Contacto", color = Color.White)
         }
     }
 }
@@ -92,8 +125,15 @@ fun DetalleContactoScreen(
 private fun DetalleContactoPreview() {
     MiAgendaTheme {
         DetalleContactoScreen(
-            contacto = Contacto(id = "1", nombre = "Ana Pérez", telefono = "600111222", email = "ana@email.com"),
-            onGuardar = {},
+            contacto = Contacto(
+                id = "1",
+                nombre = "pepe",
+                telefono = "644343534",
+                email = "pep@gmail.com",
+                categoria = "Familia",
+                notas = ""
+            ),
+            onEditar = {},
             onBorrar = {}
         )
     }

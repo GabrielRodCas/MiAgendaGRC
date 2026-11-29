@@ -15,6 +15,8 @@ import com.example.miagenda.ui.theme.MiAgendaTheme
 fun ContactosScreen(
     contactos: List<Contacto>,
     onContactoClick: (Contacto) -> Unit,
+    onEditarClick: (Contacto) -> Unit,
+    onLongClick: (Contacto) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (contactos.isEmpty()) {
@@ -26,7 +28,9 @@ fun ContactosScreen(
             items(contactos, key = { it.id }) { contacto ->
                 ContactoItem(
                     contacto = contacto,
-                    onClick = onContactoClick
+                    onClick = onContactoClick,
+                    onEditarClick = onEditarClick,
+                    onLongClick = onLongClick
                 )
             }
         }
@@ -40,10 +44,11 @@ private fun ContactosScreenPreview() {
         ContactosScreen(
             contactos = listOf(
                 Contacto(id = "1", nombre = "Ana Pérez", telefono = "600 111 222", email = "ana@email.com"),
-                Contacto(id = "2", nombre = "Carlos Ruiz", telefono = "600 333 444", favorito = true),
-                Contacto(id = "3", nombre = "Beatriz Gómez", telefono = "600 555 666")
+                Contacto(id = "2", nombre = "Carlos Ruiz", telefono = "600 333 444", favorito = true)
             ),
-            onContactoClick = {}
+            onContactoClick = {},
+            onEditarClick = {},
+            onLongClick = {}
         )
     }
 }

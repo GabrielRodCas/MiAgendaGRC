@@ -77,8 +77,8 @@ class ContactoDetalleActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_contacto_detalle)
 
+        // 1. Recogemos los datos del Intent
         contactoId = intent.getStringExtra("id") ?: ""
         nombre = intent.getStringExtra("nombre") ?: ""
         telefono = intent.getStringExtra("telefono") ?: ""
@@ -92,30 +92,47 @@ class ContactoDetalleActivity : AppCompatActivity() {
 
         actualizarEstado()
 
-        val composeView = findViewById<ComposeView>(R.id.composeDetalle)
-        composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        composeView.setContent {
-            MiAgendaTheme {
-                contactoState?.let { contacto ->
-                    DetalleContactoScreen(
-                        contacto = contacto,
-                        onGuardar = { c ->
-                            val repo: AgendaRepository = if (origen == "Nube") ApiAgendaRepository() else SqliteAgendaRepository(this)
-                            repo.guardar(c, onOk = {
-                                nombre = c.nombre
-                                telefono = c.telefono
-                                email = c.email
-                                actualizarEstado()
-                            }, onError = { error -> Log.e("DB_Error", error) })
-                        },
-                        onBorrar = { c ->
-                            val repo: AgendaRepository = if (origen == "Nube") ApiAgendaRepository() else SqliteAgendaRepository(this)
-                            repo.eliminar(c.id, onOk = { finish() }, onError = { error -> Log.e("DB_Error", error) })
-                        }
-                    )
+        // 2. Creamos el ComposeView directamente por código (sin XML)
+        val composeView = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                MiAgendaTheme {
+                    contactoState?.let { contacto ->
+                        DetalleContactoScreen(
+                            contacto = contacto,
+                            onEditar = { c ->
+                                // Abrimos el formulario en modo edición
+                                val intentForm = Intent(this@ContactoDetalleActivity, ContactoFormActivity::class.java).apply {
+                                    putExtra("nombre", c.nombre)
+                                    putExtra("telefono", c.telefono)
+                                    putExtra("email", c.email)
+                                    putExtra("favorito", c.favorito)
+                                    putExtra("categoria", c.categoria)
+                                    putExtra("notas", c.notas)
+                                    putExtra("origen", c.origen)
+                                    c.cumpleanos?.let { putExtra("cumpleanos", it.time) }
+                                }
+                                formLauncher.launch(intentForm)
+                            },
+                            onBorrar = { c ->
+                                androidx.appcompat.app.AlertDialog.Builder(this@ContactoDetalleActivity)
+                                    .setTitle("Eliminar contacto")
+                                    .setMessage("¿Estás seguro de que deseas eliminar a ${c.nombre}? Esta acción no se puede deshacer.")
+                                    .setPositiveButton("Eliminar") { _, _ ->
+                                        val repo: AgendaRepository = if (origen == "Nube") ApiAgendaRepository() else SqliteAgendaRepository(this@ContactoDetalleActivity)
+                                        repo.eliminar(c.id, onOk = { finish() }, onError = { error -> Log.e("DB_Error", error) })
+                                    }
+                                    .setNegativeButton("Cancelar", null)
+                                    .show()
+                            }
+                        )
+                    }
                 }
             }
         }
+
+        // 3. Establecemos el ComposeView como la vista principal de la Activity
+        setContentView(composeView)
     }
 
     private fun actualizarEstado() {
