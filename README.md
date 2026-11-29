@@ -4,16 +4,19 @@ Este proyecto ha sido migrado de Android Views (XML) a Jetpack Compose de forma 
 
 ## 📸 Capturas de pantalla
 
-### Antes (Views - Práctica 2)
-*(Arrastra aquí las capturas de la app original)*
-- **Lista:** <img width="360" height="802" alt="PantallaPrincipal" src="https://github.com/user-attachments/assets/3ced5c1e-3b92-4e9a-b06b-bd179ceb3efb" />
-- **Formulario:** <img width="360" height="787" alt="PantallaFormulario" src="https://github.com/user-attachments/assets/758efd3a-fe06-4234-b4a7-edba09403f63" />
-- **Detalle:** <img width="366" height="800" alt="PantallaDetalle" src="https://github.com/user-attachments/assets/fcbf8980-9fa4-4561-aeb6-eda9ad534186" />
+### Antes
+- **Lista:**
+  <img width="360" height="802" alt="PantallaPrincipal" src="https://github.com/user-attachments/assets/3ced5c1e-3b92-4e9a-b06b-bd179ceb3efb" />
+- **Formulario:**
+  <img width="360" height="787" alt="PantallaFormulario" src="https://github.com/user-attachments/assets/758efd3a-fe06-4234-b4a7-edba09403f63" />
+- **Detalle:**
+  <img width="366" height="800" alt="PantallaDetalle" src="https://github.com/user-attachments/assets/fcbf8980-9fa4-4561-aeb6-eda9ad534186" />
 
-### Después (Compose - Práctica 3)
-*(Arrastra aquí las capturas actuales con el nuevo diseño Compose)*
-- **Lista:** <img width="393" height="850" alt="image" src="https://github.com/user-attachments/assets/21be90b9-89d9-4567-a00f-733286c23e82" />
-- **Detalle:** <img width="379" height="821" alt="image" src="https://github.com/user-attachments/assets/c22c8790-741a-4d76-90d8-273bb0b726dd" />
+### Después
+- **Lista:**
+  <img width="393" height="850" alt="image" src="https://github.com/user-attachments/assets/21be90b9-89d9-4567-a00f-733286c23e82" />
+- **Detalle:**
+  <img width="379" height="821" alt="image" src="https://github.com/user-attachments/assets/c22c8790-741a-4d76-90d8-273bb0b726dd" />
 
 ## 📊 Resumen de la migración
 * **Líneas eliminadas:** Se eliminaron archivos como `ContactoAdapter.kt`, `item_contacto.xml` y `activity_contacto_detalle.xml`, reduciendo drásticamente el código repetitivo.
