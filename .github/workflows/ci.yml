@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir la imagen Docker
+        run: docker build -t pmdm-build .
+
+      - name: Tests, lint y APK
+        run: |
+          docker run --rm \
+            -v "$PWD":/app -w /app \
+            pmdm-build \
+            sh ./gradlew --no-daemon --console=plain --continue \
+              testDebugUnitTest \
+              lintDebug \
+              assembleDebug
